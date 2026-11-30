@@ -18,9 +18,9 @@ async function main() {
   await db.transaction(async (tx) => {
     await tx.insert(user).values({
       id,
-      firstName: "Marie",
-      lastName: "Dupont",
-      name: "Marie Dupont",
+      firstName: "Théo",
+      lastName: "Goujon",
+      name: "Théo Goujon",
       username,
       displayUsername: username,
       email: `${username}@outix.local`,

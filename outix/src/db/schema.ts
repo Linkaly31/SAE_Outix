@@ -129,10 +129,6 @@ export const userEstablishment = mysqlTable(
 export const faculty = mysqlTable('faculty', {
   id: int().primaryKey().autoincrement(),
   name: varchar({ length: 100 }).notNull(),
-
-  establishmentId: int()
-    .notNull()
-    .references(() => establishment.id, { onDelete: 'cascade' }),
 });
 
 export const department = mysqlTable('department', {
@@ -145,41 +141,62 @@ export const department = mysqlTable('department', {
 });
 
 // Courses, Modules, Chapters and Themes
-export const theme = mysqlTable('theme', {
-  id: int().primaryKey().autoincrement(),
-  name: varchar({ length: 100 }).notNull(),
+// Each one has a slug (readable part of the URL), unique inside its parent
+export const theme = mysqlTable(
+  'theme',
+  {
+    id: int().primaryKey().autoincrement(),
+    name: varchar({ length: 100 }).notNull(),
+    slug: varchar({ length: 120 }).notNull(),
 
-  departmentId: int()
-    .notNull()
-    .references(() => department.id, { onDelete: 'cascade' }),
-});
+    departmentId: int()
+      .notNull()
+      .references(() => department.id, { onDelete: 'cascade' }),
+  },
+  (table) => [unique('uq_theme_slug').on(table.departmentId, table.slug)],
+);
 
-export const chapter = mysqlTable('chapter', {
-  id: int().primaryKey().autoincrement(),
-  name: varchar({ length: 100 }).notNull(),
+export const chapter = mysqlTable(
+  'chapter',
+  {
+    id: int().primaryKey().autoincrement(),
+    name: varchar({ length: 100 }).notNull(),
+    slug: varchar({ length: 120 }).notNull(),
 
-  themeId: int()
-    .notNull()
-    .references(() => theme.id, { onDelete: 'cascade' }),
-});
+    themeId: int()
+      .notNull()
+      .references(() => theme.id, { onDelete: 'cascade' }),
+  },
+  (table) => [unique('uq_chapter_slug').on(table.themeId, table.slug)],
+);
 
-export const courseModule = mysqlTable('courseModule', {
-  id: int().primaryKey().autoincrement(),
-  name: varchar({ length: 100 }).notNull(),
+export const courseModule = mysqlTable(
+  'courseModule',
+  {
+    id: int().primaryKey().autoincrement(),
+    name: varchar({ length: 100 }).notNull(),
+    slug: varchar({ length: 120 }).notNull(),
 
-  chapterId: int()
-    .notNull()
-    .references(() => chapter.id, { onDelete: 'cascade' }),
-});
+    chapterId: int()
+      .notNull()
+      .references(() => chapter.id, { onDelete: 'cascade' }),
+  },
+  (table) => [unique('uq_module_slug').on(table.chapterId, table.slug)],
+);
 
-export const course = mysqlTable('course', {
-  id: int().primaryKey().autoincrement(),
-  name: varchar({ length: 100 }).notNull(),
+export const course = mysqlTable(
+  'course',
+  {
+    id: int().primaryKey().autoincrement(),
+    name: varchar({ length: 100 }).notNull(),
+    slug: varchar({ length: 120 }).notNull(),
 
-  moduleId: int()
-    .notNull()
-    .references(() => courseModule.id, { onDelete: 'cascade' }),
-});
+    moduleId: int()
+      .notNull()
+      .references(() => courseModule.id, { onDelete: 'cascade' }),
+  },
+  (table) => [unique('uq_course_slug').on(table.moduleId, table.slug)],
+);
 
 // A module can have multiple prerequisite modules
 export const prerequisite = mysqlTable('prerequisite', {

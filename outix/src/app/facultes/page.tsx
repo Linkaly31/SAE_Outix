@@ -4,20 +4,14 @@ import { Header } from "@/components/headers/header";
 import { NavInfo } from "@/components/nav-info/navInfo";
 import { StackingContainer } from "@/components/ui/stackingContainer";
 import { Button } from "@/components/ui/button";
-import { Search, Computer, Rocket, FlaskConical, Sigma, ChevronRight, ArrowRight, Star, X } from "lucide-react";
+import { Search, ChevronRight, ArrowRight, Star, X } from "lucide-react";
 import Link from "next/link";
 import { matchesSearch } from "@/lib/search";
+import { faculties } from "@/lib/hierarchy";
+import { facultyIcons, defaultIcon } from "@/lib/hierarchy-icons";
 import { Suspense, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useSearchParams } from "next/navigation";
-
-// Data to complete or change later
-const facultes = [
-  { icon: Computer, name: "Informatique", description: "Programmation, BDD & réseau", href: "/facultes/informatique" },
-  { icon: Rocket, name: "Sciences de l'Ingénieur", description: "Électronique, automatique & mécanique", href: "/facultes/sciences-de-l-ingenieur" },
-  { icon: FlaskConical, name: "Chimie", description: "Chimie organique", href: "/facultes/chimie" },
-  { icon: Sigma, name: "Mathématiques", description: "Algèbre, probabilités & statistiques", href: "/facultes/mathematiques" },
-];
 
 // Temporary data for favorite sections
 const favoriteSections = [
@@ -25,17 +19,16 @@ const favoriteSections = [
   { hierarchy: "Chapitre", element: "Diode de redressement Thyristor" },
 ];
 
-function IWIFacultyContent({initialSearch }: { initialSearch: string }) {
-  const [search, setSearch] = useState(initialSearch)
+function IWIFacultyContent({ initialSearch }: { initialSearch: string }) {
+  const [search, setSearch] = useState(initialSearch);
 
-  const filteredFacultes = facultes.filter(
+  const filteredFacultes = faculties.filter(
     ({ name, description }) =>
       matchesSearch(search, name, description)
-  )
+  );
 
   const noResults =
-    search.trim().length > 0 &&
-    filteredFacultes.length === 0
+    search.trim().length > 0 && filteredFacultes.length === 0;
 
   return (
     <main className="min-h-screen bg-[#F9F9F4]">
@@ -60,12 +53,15 @@ function IWIFacultyContent({initialSearch }: { initialSearch: string }) {
       />
       <StackingContainer>
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-8 px-8 pb-10 lg:grid-cols-[2fr_1fr]">
-
+          
           {/* Faculty cards */}
           <ul className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-2">
-            {filteredFacultes.map(({ icon: Icon, name, description, href }) => (
-                <li key={name} className="min-w-0">
-                  <Link href={href} className="flex h-full min-h-[300px] flex-col gap-2 rounded-xl bg-white p-5">
+            {filteredFacultes.map(({ slug, name, description }) => {
+              const Icon = facultyIcons[slug] ?? defaultIcon;
+
+              return (
+                <li key={slug} className="min-w-0">
+                  <Link href={`/facultes/${slug}`} className="flex h-full min-h-[300px] flex-col gap-2 rounded-xl bg-white p-5">
                     <div className="mb-2 flex justify-between text-style-green">
                       <Icon className="size-12 md:size-15" />
                       <ChevronRight size={30} />
@@ -76,12 +72,13 @@ function IWIFacultyContent({initialSearch }: { initialSearch: string }) {
                       <p className="break-words font-body text-sm md:text-base">{description}</p>
                     </div>
 
-                    <p className="mt-auto flex items-center gap-2 font-body border-b border-current pb-0.1 w-fit text-style-green">
+                    <p className="mt-auto flex w-fit items-center gap-2 border-b border-current pb-0.1 font-body text-style-green">
                       Ouvrir <ArrowRight className="size-4" />
                     </p>
                   </Link>
                 </li>
-              ))}
+              );
+            })}
           </ul>
 
           {/* Favorite elements + contribution button */}
@@ -118,15 +115,12 @@ function IWIFacultyContent({initialSearch }: { initialSearch: string }) {
         </div>
       </StackingContainer>
     </main>
-  )
+  );
 }
 
 function IWIFacultyWithUrlSearch() {
-  const search = useSearchParams().get("q") ?? ""
-
-  return (
-    <IWIFacultyContent key={search} initialSearch={search} />
-  )
+  const search = useSearchParams().get("q") ?? "";
+  return <IWIFacultyContent key={search} initialSearch={search} />;
 }
 
 export default function IWIFacultyPage() {

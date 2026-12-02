@@ -2,13 +2,6 @@ import { authClient } from "./auth/auth-client";
 import { authErrorMessage } from "./auth/auth-errors";
 import { ROLE_FROM_API, ROLE_TO_API, type UiRole } from "./account-roles";
 
-// Better Auth requires an email, the form only asks for a username
-const EMAIL_DOMAIN = "outix.local";
-
-function toEmail(username: string) {
-  return `${username}@${EMAIL_DOMAIN}`;
-}
-
 function normalize(username: string) {
   return username.trim().toLowerCase();
 }
@@ -38,14 +31,16 @@ export async function createAccount(form: {
   lastName: string;
   username: string;
   password: string;
+  email: string;
   role: string;
 }) {
   const username = normalize(form.username);
   const firstName = form.firstName.trim();
   const lastName = form.lastName.trim();
+  const email = form.email.trim().toLowerCase();
 
   const { error } = await authClient.admin.createUser({
-    email: toEmail(username),
+    email,
     password: form.password,
     name: `${firstName} ${lastName}`,
     role: ROLE_TO_API[form.role as UiRole],
@@ -63,7 +58,7 @@ export async function updateAccount(account: {
 
   const { error } = await authClient.admin.updateUser({
     userId: account.id,
-    data: { username, displayUsername: username, email: toEmail(username) },
+    data: { username, displayUsername: username },
   });
   if (error) throw new Error(authErrorMessage(error));
 

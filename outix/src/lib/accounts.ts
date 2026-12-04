@@ -2,6 +2,14 @@ import { authClient } from "./auth/auth-client";
 import { authErrorMessage } from "./auth/auth-errors";
 import { ROLE_FROM_API, ROLE_TO_API, type UiRole } from "./account-roles";
 
+function getApiRole(role: string) {
+  if (!Object.hasOwn(ROLE_TO_API, role)) {
+    throw new Error("Rôle invalide.");
+  }
+
+  return ROLE_TO_API[role as UiRole];
+}
+
 function normalize(username: string) {
   return username.trim().toLowerCase();
 }
@@ -43,7 +51,7 @@ export async function createAccount(form: {
     email,
     password: form.password,
     name: `${firstName} ${lastName}`,
-    role: ROLE_TO_API[form.role as UiRole],
+    role: getApiRole(form.role),
     data: { username, displayUsername: username, firstName, lastName },
   });
   if (error) throw new Error(authErrorMessage(error));
@@ -64,7 +72,7 @@ export async function updateAccount(account: {
 
   const { error: roleError } = await authClient.admin.setRole({
     userId: account.id,
-    role: ROLE_TO_API[account.role as UiRole],
+    role: getApiRole(account.role),
   });
   if (roleError) throw new Error(authErrorMessage(roleError));
 }

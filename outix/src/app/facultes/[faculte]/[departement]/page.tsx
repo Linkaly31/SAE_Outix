@@ -1,12 +1,19 @@
 import { notFound } from "next/navigation";
 import { ChevronRight, Star } from "lucide-react";
+import { eq } from "drizzle-orm";
 
+import { db } from "@/db";
+import { faculty as facultyTable, department as departmentTable } from "@/db/schema";
 import { ChapterList } from "@/components/hierarchy/chapterList";
 import { EmptyState } from "@/components/hierarchy/emptyState";
 import { HierarchyLayout } from "@/components/hierarchy/hierarchyLayout";
 import { Button } from "@/components/ui/button";
-import { getDepartment } from "@/lib/hierarchy";
 import { getThemesWithChapters } from "@/lib/hierarchy-queries";
+import { slugify } from "@/lib/slug";
+import { AddThemeForm } from "./add-theme-form";
+
+// Always read fresh data from the database
+export const dynamic = "force-dynamic";
 
 export default async function IWIThemePage({
   params,
@@ -18,11 +25,20 @@ export default async function IWIThemePage({
   const { faculte, departement } = await params;
   const { theme: openTheme } = await searchParams;
 
-  const found = getDepartment(faculte, departement);
-  if (!found) notFound();
+  // No slug column: match on the slugified names
+  const faculties = await db.select().from(facultyTable);
+  const faculty = faculties.find((f) => slugify(f.name) === faculte);
+  if (!faculty) notFound();
 
-  const { faculty, department } = found;
-  const departmentUrl = `/facultes/${faculty.slug}/${department.slug}`;
+  const departments = await db
+    .select()
+    .from(departmentTable)
+    .where(eq(departmentTable.facultyId, faculty.id));
+  const department = departments.find((d) => slugify(d.name) === departement);
+  if (!department) notFound();
+
+  const facultyUrl = `/facultes/${slugify(faculty.name)}`;
+  const departmentUrl = `${facultyUrl}/${slugify(department.name)}`;
 
   const themes = await getThemesWithChapters(department.id);
 
@@ -31,7 +47,7 @@ export default async function IWIThemePage({
       breadcrumbItems={[
         { label: "Accueil", url: "/accueil" },
         { label: "Facultés", url: "/facultes" },
-        { label: faculty.name, url: `/facultes/${faculty.slug}` },
+        { label: faculty.name, url: facultyUrl },
         { label: department.name, url: departmentUrl },
       ]}
       title="Thèmes"
@@ -98,10 +114,8 @@ export default async function IWIThemePage({
           </div>
         )}
 
-        {/* Add theme button (not functional yet) */}
-        <Button variant="discreetDashed" size="lg" fullWidth className="mt-6">
-          + Ajouter un nouveau thème
-        </Button>
+        {/* Create a new theme */}
+        <AddThemeForm departmentId={department.id} departmentUrl={departmentUrl} />
       </div>
     </HierarchyLayout>
   );

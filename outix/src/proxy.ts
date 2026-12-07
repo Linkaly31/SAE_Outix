@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
+// Accessible pages without authentication
+const PUBLIC_ROUTES = ["/connexion", "/inscription", "/informations"];
+
 // Cookie-only check : real session and role checks are done server-side
 export function proxy(request: NextRequest) {
   const hasSession = getSessionCookie(request);
-  const isLoginPage = request.nextUrl.pathname === "/connexion";
+  const isPublicPage = PUBLIC_ROUTES.includes(request.nextUrl.pathname);
 
-  if (!hasSession && !isLoginPage) {
+  if (!hasSession && !isPublicPage) {
     return NextResponse.redirect(new URL("/connexion", request.url));
   }
   return NextResponse.next();

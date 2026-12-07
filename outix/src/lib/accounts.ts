@@ -2,11 +2,12 @@ import { authClient } from "./auth/auth-client";
 import { authErrorMessage } from "./auth/auth-errors";
 import { ROLE_FROM_API, ROLE_TO_API, type UiRole } from "./account-roles";
 
-// Better Auth requires an email, the form only asks for a username
-const EMAIL_DOMAIN = "outix.local";
+function getApiRole(role: string) {
+  if (!Object.hasOwn(ROLE_TO_API, role)) {
+    throw new Error("Rôle invalide.");
+  }
 
-function toEmail(username: string) {
-  return `${username}@${EMAIL_DOMAIN}`;
+  return ROLE_TO_API[role as UiRole];
 }
 
 function normalize(username: string) {
@@ -38,17 +39,19 @@ export async function createAccount(form: {
   lastName: string;
   username: string;
   password: string;
+  email: string;
   role: string;
 }) {
   const username = normalize(form.username);
   const firstName = form.firstName.trim();
   const lastName = form.lastName.trim();
+  const email = form.email.trim().toLowerCase();
 
   const { error } = await authClient.admin.createUser({
-    email: toEmail(username),
+    email,
     password: form.password,
     name: `${firstName} ${lastName}`,
-    role: ROLE_TO_API[form.role as UiRole],
+    role: getApiRole(form.role),
     data: { username, displayUsername: username, firstName, lastName },
   });
   if (error) throw new Error(authErrorMessage(error));
@@ -63,13 +66,13 @@ export async function updateAccount(account: {
 
   const { error } = await authClient.admin.updateUser({
     userId: account.id,
-    data: { username, displayUsername: username, email: toEmail(username) },
+    data: { username, displayUsername: username },
   });
   if (error) throw new Error(authErrorMessage(error));
 
   const { error: roleError } = await authClient.admin.setRole({
     userId: account.id,
-    role: ROLE_TO_API[account.role as UiRole],
+    role: getApiRole(account.role),
   });
   if (roleError) throw new Error(authErrorMessage(roleError));
 }

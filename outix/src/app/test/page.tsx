@@ -5,7 +5,6 @@ import { Search } from "lucide-react"
 import { Header } from "@/components/headers/header"
 import { NavInfo } from "@/components/nav-info/navInfo"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/tag"
 import { QuantitySelector } from "@/components/ui/quantitySelector"
 
 const steps = [

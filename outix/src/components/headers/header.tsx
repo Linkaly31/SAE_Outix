@@ -50,7 +50,7 @@ function ProfileButton() {
       <DropdownMenuContent align="end" className="min-w-56 sm:min-w-64 lg:min-w-72">
         <DropdownMenuItem
           className={menuItemClass}
-          onClick={() => router.push("/profil")}
+          onClick={() => router.push("/profile")}
         >
           <User className="h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
           Mon profil

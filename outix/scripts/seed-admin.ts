@@ -6,11 +6,12 @@ import { db } from "../src/db";
 import { user, account } from "../src/db/schema";
 
 async function main() {
-  const username = process.env.SEED_ADMIN_USERNAME?.toLowerCase();
+  const username = process.env.SEED_ADMIN_USERNAME?.trim().toLowerCase();
+  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.SEED_ADMIN_PASSWORD;
 
-  if (!username || !password) {
-    throw new Error("SEED_ADMIN_USERNAME and SEED_ADMIN_PASSWORD must be set");
+  if (!username || !email || !password) {
+    throw new Error("SEED_ADMIN_USERNAME, SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be set");
   }
 
   const id = randomUUID();
@@ -18,12 +19,12 @@ async function main() {
   await db.transaction(async (tx) => {
     await tx.insert(user).values({
       id,
-      firstName: "Marie",
-      lastName: "Dupont",
-      name: "Marie Dupont",
+      firstName: "Théo",
+      lastName: "Goujon",
+      name: "Théo Goujon",
       username,
       displayUsername: username,
-      email: `${username}@outix.local`,
+      email,
       emailVerified: true,
       role: "admin",
     });

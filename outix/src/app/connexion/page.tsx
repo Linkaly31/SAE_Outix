@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Eye, EyeOff, User, Lock, ArrowRight } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -47,7 +49,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F9F9F4] md:flex-row">
-      <aside className="flex flex-col justify-between gap-10 bg-style-green-deep px-6 py-6 sm:py-8 md:w-1/2 md:gap-16 md:px-10 md:py-10">
+      <aside className="flex flex-col justify-between gap-10 bg-style-green-deep px-6 py-6 sm:py-8 md:w-1/2 md:gap-8 md:px-10 md:py-10">
         <div className="flex items-center gap-6">
           {/* Add logo later */}
           <span className="font-title text-3xl font-bold text-style-cream">
@@ -55,9 +57,36 @@ export default function LoginPage() {
           </span>
         </div>
 
+        {/* Promise block */}
+        <div className="flex flex-1 items-center justify-center">
+          <div className="max-w-lg space-y-4 text-left">
+            <Badge color="#F9F9F4">Notre promesse</Badge>
+
+            <h2 className="font-title text-2xl font-bold text-style-cream lg:text-3xl">
+              Chaque élève avance à son rythme.
+            </h2>
+
+            <p className="font-body text-sm text-style-cream lg:text-base">
+              Dans une même classe, personne n&apos;en est au même point. OUTIX aide les
+              enseignants à repérer ce qui est acquis, ce qui ne l&apos;est pas et ce qu&apos;il
+              faut revoir, sans multiplier les préparations.
+            </p>
+
+            <Link
+              href="/informations"
+              className="inline-flex items-center gap-2 font-body text-sm font-bold text-[#fe982b] underline underline-offset-4 hover:brightness-110 lg:text-base"
+            >
+              En savoir plus sur OUTIX
+              <ArrowRight className="h-4 w-4 lg:h-5 lg:w-5" />
+            </Link>
+          </div>
+        </div>
+
         <div className="space-y-2 sm:space-y-3">
           <h1 className="font-title text-2xl font-bold text-style-cream sm:text-3xl">
-            L&apos;outil pédagogique pour les profs, par les profs
+            L&apos;outil pédagogique pour les profs,
+            <br/>
+            par les profs
           </h1>
           <p className="font-body text-body font-normal text-style-cream">
             Cours, exercices et suivi de vos classes, au même endroit.
@@ -65,11 +94,11 @@ export default function LoginPage() {
         </div>
       </aside>
 
-      <main className="flex flex-1 items-center justify-center p-4 sm:p-6 md:w-1/2">
+      <main className="flex flex-1 items-center justify-center px-4 pb-4 pt-10 sm:px-6 sm:pb-6 sm:pt-12 md:w-1/2 md:p-6">
         <div className="w-full max-w-md space-y-6 sm:space-y-8">
           <div className="space-y-5 text-center sm:space-y-8 md:space-y-10">
             <h2 className="font-title text-2xl font-bold text-style-green sm:text-3xl">
-              Connexion enseignant
+              Connexion
             </h2>
             <p className="font-body text-body tracking-wide">
               Vos identifiants donnent accès à votre espace pédagogique.
@@ -128,9 +157,9 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={
-                      showPassword 
-                      ? "Masquer le mot de passe" 
-                      : "Afficher le mot de passe"
+                      showPassword
+                        ? "Masquer le mot de passe"
+                        : "Afficher le mot de passe"
                     }
                     className="absolute inset-y-0 right-0 flex items-center pr-3 text-ui-placeholder hover:brightness-90"
                   >
@@ -167,9 +196,9 @@ export default function LoginPage() {
               </Button>
 
               <p className="mt-2 text-center font-body text-body tracking-wide">
-                <a href="#" className="text-style-green underline">
-                  Pas de compte ? Contactez un administrateur.
-                </a>
+                <Link href="/inscription" className="text-style-green underline">
+                  Pas de compte ? Inscrivez-vous !
+                </Link>
               </p>
             </div>
           </form>
